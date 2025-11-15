@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjeta Pokémon Dinámica - Fondo por Tipo</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik+Wet+Paint&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="header-container">
+        <div class="pokemon-left">
+            <img src="https://assets.pokemon.com/assets/cms2/img/pokedex/detail/025.png" alt="Pikachu"
+                class="side-pokemon">
+        </div>
+        <div class="title-section">
+            <h1 class="main-title">POKÉDEX</h1>
+        </div>
+        <div class="pokemon-right">
+            <img src="https://assets.pokemon.com/assets/cms2/img/pokedex/detail/133.png" alt="Eevee"
+                class="side-pokemon">
+        </div>
+    </div>
+
+    <div class="header-controls">
+        <button class="random-button" onclick="pokemonAleatorio()">
+            <i class="fas fa-random"></i> Pokémon Aleatorio
+        </button>
+    </div>
+
+    <div class="card-container">
+        <div class="pokemon-info-panel">
+            <h1 id="nombre" class="pokemon-name">Hippopotas</h1>
+            <div class="pokemon-image-container">
+                <img id="img" src="https://assets.pokemon.com/assets/cms2/img/pokedex/detail/449.png" alt="Hippopotas"
+                    class="pokemon-image">
+            </div>
+            <div class="stats-footer">
+                <span id="altura">Altura: 0.8m</span>
+                <span id="peso">Peso: 49.5kg</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="id-title">
+                <h2 id="numero"># 449</h2>
+            </div>
+
+            <div class="types-section">
+                <h3>Tipos del Pokémon</h3>
+                <div class="type-badges">
+                    <span class="type-badge ground">GROUND</span>
+                </div>
+            </div>
+
+            <div class="weaknesses-section">
+                <h3>Debilidades del Pokémon</h3>
+                <div class="weakness-badges">
+                    <span class="weakness-badge water">WATER</span>
+                    <span class="weakness-badge grass">GRASS</span>
+                    <span class="weakness-badge ice">ICE</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <h3 class="stats-title">Estadísticas</h3>
+            <div class="stat-item">
+                <span class="stat-name">Hp : 68/255</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: calc(68 / 255 * 100%)"></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-name">Attack : 72/255</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: calc(72 / 255 * 100%)"></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-name">Defense : 78/255</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: calc(78 / 255 * 100%)"></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-name">Special-attack : 38/255</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: calc(38 / 255 * 100%)"></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-name">Special-defense : 42/255</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: calc(42 / 255 * 100%)"></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-name">Speed : 32/255</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: calc(32 / 255 * 100%)"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-area">
+        <div class="search-box">
+            <input id="pok" type="text" placeholder="Escribe el nombre o número de Pokémon">
+            <button class="pokeball-button" onclick="traer()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+
+        const backgroundColors = {
+            normal: ['#e8e0d4', '#d8d0c4'],
+            fire: ['#ffd8c4', '#ffc8b4'],
+            water: ['#c4e8ff', '#b4d8ff'],
+            grass: ['#d4ffc4', '#c4f4b4'],
+            electric: ['#fff8c4', '#fff0b4'],
+            ice: ['#e8ffff', '#d8f4ff'],
+            fighting: ['#ffd4d4', '#ffc4c4'],
+            poison: ['#e8c4ff', '#d8b4ff'],
+            ground: ['#f4e0c4', '#e4d0b4'],
+            flying: ['#e8d4ff', '#d8c4ff'],
+            psychic: ['#ffc4e8', '#ffb4d8'],
+            bug: ['#e8ffc4', '#d8f4b4'],
+            rock: ['#f4e8c4', '#e4d8b4'],
+            ghost: ['#d4c4ff', '#c4b4ff'],
+            dragon: ['#c4c4ff', '#b4b4ff'],
+            steel: ['#e8e8f4', '#d8d8e4'],
+            dark: ['#d4c4c4', '#c4b4b4'],
+            fairy: ['#ffd4e8', '#ffc4d8']
+        };
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            cargarHistorial();
+        });
+
+        async function traer() {
+            const pokemonInput = document.getElementById("pok").value.toLowerCase().trim();
+
+            if (!pokemonInput) {
+                alert("Por favor, ingresa un nombre o número de Pokémon");
+                return;
+            }
+
+            mostrarCarga();
+
+            const typeColors = {
+                normal: '#A8A878',
+                fire: '#F08030',
+                water: '#6890F0',
+                grass: '#78C850',
+                electric: '#F8D030',
+                ice: '#98D8D8',
+                fighting: '#C03028',
+                poison: '#A040A0',
+                ground: '#E0C068',
+                flying: '#A890F0',
+                psychic: '#F85888',
+                bug: '#A8B820',
+                rock: '#B8A038',
+                ghost: '#705898',
+                dragon: '#7038F8',
+                steel: '#B8B8D0',
+                dark: '#705848',
+                fairy: '#EE99AC'
+            };
+
+            try {
+                const res = await axios.get(`https://pokeapi.co/api/v2/pokemon/${pokemonInput}`);
+                const data = res.data;
+
+
+                const typeRequests = data.types.map(type => axios.get(type.type.url));
+                const typeResponses = await Promise.all(typeRequests);
+
+
+                const allWeaknesses = typeResponses.flatMap(response =>
+                    response.data.damage_relations.double_damage_from
+                );
+
+
+                const uniqueWeaknesses = allWeaknesses.filter((weakness, index, self) =>
+                    index === self.findIndex(w => w.name === weakness.name)
+                );
+
+                document.getElementById("nombre").textContent = data.name.charAt(0).toUpperCase() + data.name.slice(1);
+                document.getElementById("numero").textContent = `# ${data.id}`;
+                document.getElementById("img").src = data.sprites.other["official-artwork"]["front_default"];
+                document.getElementById("img").alt = data.name;
+
+                const alturaMetros = (data.height / 10).toFixed(1);
+                const pesoKilos = (data.weight / 10).toFixed(1);
+                document.getElementById("altura").textContent = `Altura: ${alturaMetros}m`;
+                document.getElementById("peso").textContent = `Peso: ${pesoKilos}kg`;
+
+
+                const typeBadgesContainer = document.querySelector(".type-badges");
+                typeBadgesContainer.innerHTML = '';
+                data.types.forEach(typeInfo => {
+                    const typeName = typeInfo.type.name.toUpperCase();
+                    const span = document.createElement('span');
+                    span.className = `type-badge ${typeInfo.type.name}`;
+                    span.textContent = typeName;
+                    typeBadgesContainer.appendChild(span);
+                });
+
+
+                const weaknessBadgesContainer = document.querySelector(".weakness-badges");
+                weaknessBadgesContainer.innerHTML = '';
+
+                uniqueWeaknesses.forEach(weaknessInfo => {
+                    const weaknessName = weaknessInfo.name.toUpperCase();
+                    const span = document.createElement('span');
+                    span.className = `weakness-badge ${weaknessInfo.name}`;
+                    span.textContent = weaknessName;
+                    weaknessBadgesContainer.appendChild(span);
+                });
+
+
+                const infoPanel = document.querySelector('.pokemon-info-panel');
+                if (data.types.length === 1) {
+                    const color1 = typeColors[data.types[0].type.name] || '#e8c67d';
+                    infoPanel.style.background = color1;
+                } else if (data.types.length >= 2) {
+                    const color1 = typeColors[data.types[0].type.name] || '#e8c67d';
+                    const color2 = typeColors[data.types[1].type.name] || '#d1b369';
+                    infoPanel.style.background = `linear-gradient(135deg, ${color1}, ${color2})`;
+                } else {
+                    infoPanel.style.background = 'linear-gradient(135deg, #e8c67d, #d1b369)';
+                }
+
+
+                updateBackground(data.types);
+
+
+                const statItems = document.querySelectorAll(".stat-item");
+                const nameMap = {
+                    'hp': 'Hp',
+                    'attack': 'Attack',
+                    'defense': 'Defense',
+                    'special-attack': 'Special-attack',
+                    'special-defense': 'Special-defense',
+                    'speed': 'Speed'
+                };
+
+                data.stats.forEach((stat, index) => {
+                    const baseStat = stat.base_stat;
+                    const statNameElement = statItems[index].querySelector(".stat-name");
+                    const statFillElement = statItems[index].querySelector(".stat-fill");
+
+                    const shortName = nameMap[stat.stat.name] || stat.stat.name;
+
+                    statNameElement.textContent = `${shortName} : ${baseStat}/255`;
+                    statFillElement.style.width = `calc(${baseStat} / 255 * 100%)`;
+                });
+
+
+                guardarEnHistorial(data.name, data.id);
+
+            } catch (error) {
+                mostrarError();
+                console.error("Error al buscar Pokémon:", error);
+            }
+        }
+
+        function updateBackground(types) {
+            const backgroundElement = document.querySelector('.background-animation');
+
+            if (types.length === 1) {
+                const typeName = types[0].type.name;
+                const colors = backgroundColors[typeName] || ['#d8c7ff', '#c1a8ff'];
+                backgroundElement.style.background = `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
+            } else if (types.length >= 2) {
+                const type1 = types[0].type.name;
+                const type2 = types[1].type.name;
+                const colors1 = backgroundColors[type1] || ['#d8c7ff', '#c1a8ff'];
+                const colors2 = backgroundColors[type2] || ['#d8c7ff', '#c1a8ff'];
+                backgroundElement.style.background = `linear-gradient(135deg, ${colors1[0]}, ${colors2[1]})`;
+            } else {
+                backgroundElement.style.background = 'linear-gradient(135deg, #d8c7ff, #c1a8ff)';
+            }
+        }
+
+        function mostrarCarga() {
+            document.getElementById("nombre").textContent = "Buscando...";
+            document.getElementById("img").src = "https://img.icons8.com/color/480/pokeball.png";
+            document.getElementById("img").alt = "Buscando...";
+        }
+
+        function mostrarError() {
+            document.getElementById("nombre").textContent = "Pokémon no encontrado";
+            document.getElementById("numero").textContent = "# ???";
+            document.getElementById("img").src = "https://img.icons8.com/color/480/pokeball.png";
+            document.getElementById("img").alt = "Error: Pokeball";
+
+            document.querySelector(".type-badges").innerHTML = '<span class="type-badge normal">ERROR</span>';
+            document.querySelector(".weakness-badges").innerHTML = '<span class="weakness-badge normal">ERROR</span>';
+
+            document.getElementById("altura").textContent = `Altura: ?. ?m`;
+            document.getElementById("peso").textContent = `Peso: ?. ?kg`;
+
+            document.querySelectorAll(".stat-item").forEach(item => {
+                item.querySelector(".stat-name").textContent = "Stat : 0/255";
+                item.querySelector(".stat-fill").style.width = "0%";
+            });
+
+            document.querySelector('.pokemon-info-panel').style.background = 'linear-gradient(135deg, #e8c67d, #d1b369)';
+
+
+            document.querySelector('.background-animation').style.background = 'linear-gradient(135deg, #d8c7ff, #c1a8ff)';
+        }
+
+        function pokemonAleatorio() {
+            const randomId = Math.floor(Math.random() * 898) + 1;
+            document.getElementById("pok").value = randomId;
+            traer();
+        }
+
+        function guardarEnHistorial(nombre, id) {
+            let historial = JSON.parse(localStorage.getItem('pokemonHistorial')) || [];
+
+        }
+        historial = historial.filter(item => item.id !== id);
+
+
+        historial.unshift({ nombre, id });
+
+
+        historial = historial.slice(0, 5);
+
+        localStorage.setItem('pokemonHistorial', JSON.stringify(historial));
+        cargarHistorial();
+
+
+        function cargarHistorial() {
+
+        }
+
+
+        document.getElementById("pok").addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                traer();
+            }
+        });
+    </script>
+</body>
+
+</html>
+
+<style>
+    :root {
+        --color-text-dark: #333;
+        --color-bar-fill: #e09f44;
+        --color-general-border: #ccc;
+
+
+        --color-type-normal: #A8A878;
+        --color-type-fire: #F08030;
+        --color-type-water: #6890F0;
+        --color-type-grass: #78C850;
+        --color-type-electric: #F8D030;
+        --color-type-ice: #98D8D8;
+        --color-type-fighting: #C03028;
+        --color-type-poison: #A040A0;
+        --color-type-ground: #E0C068;
+        --color-type-flying: #A890F0;
+        --color-type-psychic: #F85888;
+        --color-type-bug: #A8B820;
+        --color-type-rock: #B8A038;
+        --color-type-ghost: #705898;
+        --color-type-dragon: #7038F8;
+        --color-type-steel: #B8B8D0;
+        --color-type-dark: #705848;
+        --color-type-fairy: #EE99AC;
+
+        --color-pokeball-red: #cc0000;
+        --color-pokeball-white: #ffffff;
+        --color-pokeball-black: #222222;
+
+
+        --color-neon-blue: #00ffff;
+        --color-shadow-light: rgba(255, 255, 255, 0.6);
+    }
+
+
+    .ground {
+        background-color: var(--color-type-ground);
+    }
+
+    .water {
+        background-color: var(--color-type-water);
+    }
+
+    .grass {
+        background-color: var(--color-type-grass);
+    }
+
+    .ice {
+        background-color: var(--color-type-ice);
+    }
+
+    .fire {
+        background-color: var(--color-type-fire);
+    }
+
+    .electric {
+        background-color: var(--color-type-electric);
+    }
+
+    .fighting {
+        background-color: var(--color-type-fighting);
+    }
+
+    .poison {
+        background-color: var(--color-type-poison);
+    }
+
+    .flying {
+        background-color: var(--color-type-flying);
+    }
+
+    .psychic {
+        background-color: var(--color-type-psychic);
+    }
+
+    .bug {
+        background-color: var(--color-type-bug);
+    }
+
+    .rock {
+        background-color: var(--color-type-rock);
+    }
+
+    .ghost {
+        background-color: var(--color-type-ghost);
+    }
+
+    .dragon {
+        background-color: var(--color-type-dragon);
+    }
+
+    .steel {
+        background-color: var(--color-type-steel);
+    }
+
+    .dark {
+        background-color: var(--color-type-dark);
+    }
+
+    .fairy {
+        background-color: var(--color-type-fairy);
+    }
+
+    .normal {
+        background-color: var(--color-type-normal);
+    }
+
+
+    body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    .background-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #d8c7ff, #c1a8ff);
+        z-index: -1;
+        transition: background 1s ease-in-out;
+    }
+
+
+    .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        max-width: 1200px;
+        margin-bottom: 20px;
+    }
+
+    .side-pokemon {
+        width: 150px;
+        height: auto;
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.7));
+        transition: transform 0.3s ease;
+    }
+
+    .side-pokemon:hover {
+        transform: scale(1.1);
+    }
+
+    .title-section {
+        flex-grow: 1;
+        text-align: center;
+    }
+
+    .main-title {
+        font-family: 'Rubik Wet Paint', cursive;
+        font-size: 4.5em;
+        color: #ffde00;
+        text-shadow:
+            4px 4px 0 #3b5fa5,
+            6px 6px 0 #cc0000,
+            8px 8px 10px rgba(0, 0, 0, 0.5);
+        margin: 0;
+        letter-spacing: 3px;
+    }
+
+    .header-controls {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        max-width: 1200px;
+        margin-bottom: 20px;
+    }
+
+    .random-button {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1.1em;
+        box-shadow: 0 6px 0 #c23616;
+        transition: all 0.2s ease;
+    }
+
+    .random-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 0 #c23616;
+    }
+
+    .random-button:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #c23616;
+    }
+
+
+    .card-container {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr 1fr;
+        grid-template-areas: "info-panel main-content stats-panel";
+        gap: 25px;
+        max-width: 1200px;
+        width: 100%;
+        background-color: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 15px 30px rgba(106, 81, 168, 0.3);
+        margin-top: 10px;
+        position: relative;
+        min-height: 650px;
+    }
+
+    .pokemon-info-panel {
+        grid-area: info-panel;
+        min-height: 550px;
+    }
+
+    .main-content {
+        grid-area: main-content;
+        min-height: 550px;
+    }
+
+    .stats-panel {
+        grid-area: stats-panel;
+        min-height: 550px;
+    }
+
+    .pokemon-info-panel {
+        background: linear-gradient(135deg, #e8c67d, #d1b369);
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+        transition: background 0.5s ease-in-out;
+        justify-content: space-between;
+    }
+
+    .pokemon-name {
+        font-size: 2.4em;
+        font-weight: bold;
+        color: var(--color-text-dark);
+        margin-top: 15px;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+
+    .pokemon-image-container {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 25px 0;
+        position: relative;
+        flex-grow: 1;
+    }
+
+
+    .pokemon-image {
+        width: 100%;
+        max-width: 280px;
+        height: auto;
+        filter: drop-shadow(0 0 20px var(--color-shadow-light));
+        transition: filter 0.3s ease;
+    }
+
+    .pokemon-image:hover {
+        filter: drop-shadow(0 0 30px var(--color-neon-blue)) contrast(1.1);
+    }
+
+    .stats-footer {
+        display: flex;
+        justify-content: space-around;
+        width: 100%;
+        font-size: 1.3em;
+        font-weight: bold;
+        color: var(--color-text-dark);
+        padding: 20px 0 0;
+    }
+
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        padding-top: 25px;
+        justify-content: space-between;
+    }
+
+    .id-title {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+
+    #numero {
+        font-size: 5em;
+        color: #cc8400;
+        margin: 0;
+        font-weight: 900;
+        text-shadow:
+            3px 3px 0 #3b5fa5,
+            -2px -2px 0 #fff;
+    }
+
+    .types-section,
+    .weaknesses-section {
+        margin-bottom: 45px;
+    }
+
+    .types-section h3,
+    .weaknesses-section h3 {
+        text-align: center;
+        color: var(--color-text-dark);
+        margin-bottom: 25px;
+        font-size: 1.5em;
+        font-weight: bold;
+    }
+
+    .type-badges,
+    .weakness-badges {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+
+    .type-badge,
+    .weakness-badge {
+        padding: 10px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: bold;
+        font-size: 1.1em;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        white-space: nowrap;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+        transform: translateY(0);
+        transition: all 0.15s ease;
+        cursor: default;
+    }
+
+    .type-badge:hover,
+    .weakness-badge:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .type-badge:active,
+    .weakness-badge:active {
+        transform: translateY(2px);
+        box-shadow: 0 0 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .stats-panel {
+        border-left: 3px solid var(--color-general-border);
+        padding-left: 30px;
+        padding-top: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .stats-title {
+        font-size: 1.8em;
+        color: var(--color-text-dark);
+        margin-top: 0;
+        border-bottom: 3px solid var(--color-general-border);
+        padding-bottom: 20px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .stat-item {
+        margin-bottom: 22px;
+    }
+
+    .stat-name {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 10px;
+        font-size: 1.1em;
+    }
+
+    .stat-bar {
+        background-color: var(--color-general-border);
+        height: 14px;
+        border-radius: 7px;
+        overflow: hidden;
+    }
+
+    .stat-fill {
+        height: 100%;
+        background-color: var(--color-bar-fill);
+        border-radius: 7px;
+        transition: width 0.5s ease-in-out;
+
+        box-shadow: 0 0 8px var(--color-bar-fill);
+    }
+
+
+
+    .search-area {
+        margin-top: 35px;
+        width: 100%;
+        max-width: 600px;
+        position: relative;
+        padding: 25px 0;
+    }
+
+    .search-box {
+        padding: 18px;
+        border-radius: 50px;
+        background-color: #ffffff;
+        border: 4px solid #3b5fa5;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        display: flex;
+        gap: 18px;
+        max-width: 550px;
+        margin: 0 auto;
+        transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+
+    .search-box:focus-within {
+        border-color: var(--color-neon-blue);
+        box-shadow: 0 0 20px var(--color-neon-blue), 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    #pok {
+        padding: 15px 25px;
+        border: none;
+        border-radius: 50px;
+        flex-grow: 1;
+        font-size: 1.1em;
+        min-width: 200px;
+        outline: none;
+        background: #f8f8f8;
+    }
+
+
+    .pokeball-button {
+        width: 60px;
+        height: 60px;
+        padding: 0;
+        border-radius: 50%;
+        border: 4px solid var(--color-pokeball-black);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3em;
+        color: var(--color-pokeball-black);
+        font-weight: bold;
+        transition: transform 0.2s, box-shadow 0.2s;
+
+
+        transform: rotate(10deg);
+
+
+        background:
+            linear-gradient(to bottom,
+                var(--color-pokeball-red) 0%,
+                var(--color-pokeball-red) 50%,
+                var(--color-pokeball-black) 50%,
+                var(--color-pokeball-white) 50%,
+                var(--color-pokeball-white) 100%);
+
+        box-shadow:
+            0 10px 0 0 #a00000,
+            -5px 5px 0 0 var(--color-pokeball-black);
+    }
+
+    .pokeball-button:hover {
+
+        transform: rotate(10deg) scale(1.08);
+    }
+
+    .pokeball-button:active {
+
+        transform: rotate(10deg) translateY(5px);
+        box-shadow:
+            0 5px 0 0 #a00000,
+            -5px 5px 0 0 var(--color-pokeball-black);
+    }
+
+    .pokeball-button::before {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background-color: var(--color-pokeball-white);
+        border: 3px solid var(--color-pokeball-black);
+        border-radius: 50%;
+        z-index: 1;
+    }
+
+    .pokeball-button i {
+        position: relative;
+        z-index: 2;
+        color: var(--color-pokeball-black);
+        font-size: 1.2em;
+
+        text-shadow: 0 0 8px var(--color-neon-blue);
+    }
+
+
+
+    @media (max-width: 1024px) {
+        .card-container {
+            grid-template-columns: 1fr 1fr;
+            grid-template-areas:
+                "info-panel main-content"
+                "stats-panel stats-panel";
+            min-height: 800px;
+        }
+
+        .pokemon-info-panel,
+        .main-content,
+        .stats-panel {
+            min-height: 350px;
+        }
+
+        .stats-panel {
+            border-left: none;
+            border-top: 3px solid var(--color-general-border);
+            padding-left: 0;
+            padding-top: 25px;
+        }
+
+        .main-title {
+            font-size: 3.5em;
+        }
+
+        .side-pokemon {
+            width: 130px;
+        }
+
+        .pokemon-image {
+            max-width: 240px;
+        }
+    }
+
+
+    @media (max-width: 768px) {
+        .card-container {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "info-panel"
+                "main-content"
+                "stats-panel";
+            gap: 25px;
+            max-width: 450px;
+            min-height: auto;
+            padding: 25px;
+        }
+
+        .pokemon-info-panel,
+        .main-content,
+        .stats-panel {
+            min-height: auto;
+        }
+
+        .main-content {
+            padding-top: 15px;
+            border-top: 3px solid var(--color-general-border);
+        }
+
+        .stats-panel {
+            border-left: none;
+            border-top: 3px solid var(--color-general-border);
+            padding-left: 0;
+            padding-top: 25px;
+        }
+
+        .header-container {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .main-title {
+            font-size: 2.8em;
+            order: -1;
+        }
+
+        .side-pokemon {
+            width: 100px;
+        }
+
+        .pokemon-image {
+            max-width: 200px;
+        }
+
+        .search-area {
+            padding: 15px 0;
+        }
+
+        .search-box {
+            flex-direction: column;
+            width: 90%;
+            max-width: 450px;
+            margin: 0 auto;
+            border-radius: 15px;
+        }
+
+        #pok {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .pokeball-button {
+
+            width: 100%;
+            height: 50px;
+            border-radius: 8px;
+
+
+            transform: translateY(0);
+
+
+            background: var(--color-pokeball-red);
+            color: white;
+            border: none;
+
+            box-shadow: 0 6px 0 0 #a00000;
+        }
+
+        .pokeball-button:active {
+
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 0 #a00000;
+        }
+
+        .pokeball-button::before {
+            content: none;
+        }
+
+        .pokeball-button i {
+            color: white;
+            margin-right: 5px;
+            text-shadow: none;
+        }
+    }
+
+
+    @media (max-width: 450px) {
+        .card-container {
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .pokemon-name {
+            font-size: 2em;
+        }
+
+        .pokemon-image {
+            max-width: 180px;
+        }
+
+        .main-title {
+            font-size: 2.2em;
+        }
+
+        .side-pokemon {
+            width: 80px;
+        }
+    }
+
+
+    @media (max-width: 300px) {
+        .card-container {
+            max-width: 100%;
+            margin: 10px;
+            padding: 15px;
+        }
+
+        .stats-footer {
+            flex-direction: column;
+            gap: 8px;
+            font-size: 1.1em;
+        }
+
+        .pokemon-image {
+            max-width: 140px;
+        }
+
+        .type-badge,
+        .weakness-badge {
+            font-size: 0.8em;
+            padding: 6px 12px;
+        }
+
+        .main-title {
+            font-size: 1.8em;
+        }
+    }
+</style>
